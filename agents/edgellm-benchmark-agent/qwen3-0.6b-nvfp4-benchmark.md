@@ -29,7 +29,7 @@ Receive the explicitly selected Qwen3-0.6B-NVFP4.zip, verify integrity and deliv
 ## Step 2
 - name: Receive model
 - prompt: Use model-input to receive and verify the model ZIP.
-- execute: `python3 -B skills/model-input/scripts/run.py prepare --source shared/artifacts/handoff/edgellm-conversion-agent/Qwen3-0.6B-NVFP4.zip`
+- execute: `python3 -B skills/model-input/scripts/run.py prepare --source shared/handoff/edgellm-conversion-agent/Qwen3-0.6B-NVFP4.zip`
 - check: `python3 -B skills/model-input/scripts/run.py check`
 - on failure: stop
 
