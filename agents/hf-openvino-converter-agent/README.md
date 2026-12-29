@@ -35,7 +35,7 @@ Public, non-gated models with Safetensors weights whose architecture is on the [
 
 ## Verified Models
 
-- TBD
+- `Qwen/Qwen4-35B-A3B`
 
 ## Note
 
