@@ -4,8 +4,6 @@ on:
   pull_request:   # every PR: `check` is required on master, and a PR it never ran on could not merge
   push:
     branches: [master]
-    paths: ['agents/**', '.github/**']
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,37 +14,3 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 .github/scripts/agents_ci.py check
-
-  # A push that passed the check rewrites the docs site's Agent list and commits it there;
-  # the site's own pipeline then deploys the page.
-  publish:
-    needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
-    runs-on: ubuntu-latest
-    concurrency: docsite   # one writer at a time, in push order
-    permissions:
-      contents: read
-      models: read         # GitHub Models writes the card text of a new or changed Agent
-    env:
-      DOCSITE_BRANCH: ${{ vars.DOCSITE_BRANCH || 'main' }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Clone the docs site
-        env:
-          DOCSITE_PAT: ${{ secrets.DOCSITE_PAT }}   # Azure DevOps PAT, Code: Read & write on DocSite
-        run: |
-          test -n "$DOCSITE_PAT" || { echo "::error::secret DOCSITE_PAT is not set"; exit 1; }
-          git clone --depth 1 --branch "$DOCSITE_BRANCH" \
-            "https://pat:${DOCSITE_PAT}@dev.azure.com/IndustrialClaw/DocSite/_git/DocSite" "$RUNNER_TEMP/docsite"
-      - name: Write the Agent list
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/agents_ci.py catalog "$RUNNER_TEMP/docsite/src/data/agents.json"
-      - name: Commit and push
-        working-directory: ${{ runner.temp }}/docsite
-        run: |
-          git add src/data/agents.json
-          if git diff --cached --quiet; then echo "Agent list unchanged"; exit 0; fi
-          git -c user.name="IndustrialClaw CI" -c user.email="ci@industrialclaw.invalid" \
-            commit -m "docs(agents): sync the catalog with IndustrialClaw@${GITHUB_SHA::8}"
-          git push origin "HEAD:$DOCSITE_BRANCH"
