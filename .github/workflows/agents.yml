@@ -1,8 +1,7 @@
 name: Agents
 
 on:
-  pull_request:
-    paths: ['agents/**', '.github/**']
+  pull_request:   # every PR: `check` is required on master, and a PR it never ran on could not merge
   push:
     branches: [master]
     paths: ['agents/**', '.github/**']
